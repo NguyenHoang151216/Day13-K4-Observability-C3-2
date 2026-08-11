@@ -1,19 +1,21 @@
 alerts:
-  - name: TODO_alert_1
-    severity: TODO
-    condition: TODO
+  - name: High user-facing latency
+    severity: critical
+    condition: latency_p95_ms > 3000 for 5m
     type: symptom-based
-    owner: TODO
+    owner: Hoàng — Incident Lead
     runbook: docs/alerts.md#alert-1
-  - name: TODO_alert_2
-    severity: TODO
-    condition: TODO
+
+  - name: Elevated request error rate
+    severity: critical
+    condition: error_rate_pct > 2 for 5m
     type: symptom-based
-    owner: TODO
+    owner: Hoàng — Incident Lead
     runbook: docs/alerts.md#alert-2
-  - name: TODO_alert_3
-    severity: TODO
-    condition: TODO
+
+  - name: Degraded answer quality
+    severity: warning
+    condition: quality_score_avg < 0.75 for 15m
     type: symptom-based
-    owner: TODO
+    owner: Hoàng — Incident Lead
     runbook: docs/alerts.md#alert-3

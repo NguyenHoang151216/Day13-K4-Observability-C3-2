@@ -31,6 +31,14 @@ python scripts/validate_dashboard.py
 
 Validator kiểm tra cấu trúc contract; nó không thể chứng minh biểu đồ trong ảnh dùng đúng dữ liệu. Evidence runtime vẫn bắt buộc.
 
+Repo có sẵn trình xuất dashboard HTML để nhóm tạo một dashboard kiểm chứng được trực tiếp từ nguồn log chuẩn:
+
+```bash
+python scripts/build_dashboard.py
+```
+
+Kết quả mặc định nằm tại `submission/evidence/dashboard.html`. Mở file này trong trình duyệt, kiểm tra đủ sáu panel rồi chụp ảnh thành `submission/evidence/11-dashboard-6-panels.png`. File HTML chỉ chứa số liệu tổng hợp; script không nhúng message, user ID, session ID hay payload từ log.
+
 ## Cách kiểm tra runtime
 
 1. Lưu ảnh baseline và giá trị P95/error/cost hiện tại.

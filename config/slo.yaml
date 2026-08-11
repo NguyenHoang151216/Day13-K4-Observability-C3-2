@@ -4,13 +4,16 @@ slis:
   latency_p95_ms:
     objective: 3000
     target: 99.5
-    note: Replace with your group's target
+    note: 99.5% cửa sổ đo phải có P95 không vượt quá 3000 ms để bảo vệ trải nghiệm phản hồi.
   error_rate_pct:
     objective: 2
     target: 99.0
+    note: 99% cửa sổ đo phải có tỷ lệ request_failed không vượt quá 2% tổng request_received.
   daily_cost_usd:
     objective: 2.5
     target: 100.0
+    note: Tổng chi phí trong ngày không vượt quá 2.5 USD; cảnh báo chi phí được theo dõi trên dashboard.
   quality_score_avg:
     objective: 0.75
     target: 95.0
+    note: 95% cửa sổ đo phải giữ quality proxy trung bình từ 0.75 trở lên.
