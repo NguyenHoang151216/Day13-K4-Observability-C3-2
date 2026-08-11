@@ -26,10 +26,13 @@ class LabAgent:
         self.model = model
         self.llm = FakeLLM(model=model)
 
-    @observe(name="rag_retrieval")
+    @observe(name="rag_retrieval", capture_input=False, capture_output=False)
     def _retrieve(self, message: str) -> list[str]:
         # Span riêng cho retrieval: nếu vector store chậm, waterfall chỉ ra đúng span này
         # thay vì gộp thời gian vào generation.
+        # capture_input/output phải tắt: message của người dùng chứa PII thô (email, số điện
+        # thoại, số thẻ trong data/sample_queries.jsonl). Trace chỉ nhận bản đã scrub qua
+        # summarize_text ở generation metadata. Span run() cũng tắt capture vì cùng lý do.
         return retrieve(message)
 
     @observe(as_type="generation", capture_input=False, capture_output=False)
