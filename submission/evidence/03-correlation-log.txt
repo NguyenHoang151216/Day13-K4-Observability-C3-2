@@ -1,0 +1,20 @@
+Checkpoint 1 correlation and metadata evidence
+
+Request 1:
+event=request_received
+correlation_id=req-13d18dee
+user_id_hash=eb881d5bf23d
+session_id=cp1-session-01
+feature=qa
+model=claude-sonnet-4-5
+env=dev
+
+Response 1:
+event=response_sent
+correlation_id=req-13d18dee
+session_id=cp1-session-01
+feature=qa
+model=claude-sonnet-4-5
+env=dev
+
+Request 2 used a distinct correlation ID: req-69ee5b12.
