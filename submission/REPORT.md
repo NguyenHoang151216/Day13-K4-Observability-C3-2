@@ -5,8 +5,8 @@
 - Tên nhóm: K4 — Day 13 Observability
 - Repository URL: `https://github.com/NguyenHoang151216/Day13-K4-Observability-C3-2`
 - Nhánh nộp bài: `main`
-- Commit hoàn thiện kỹ thuật và evidence: `ccc5009`
-- Commit cuối trên `main` tại thời điểm nộp: `891ed67`
+- Commit hoàn thiện kỹ thuật và evidence: `ccc5009` (tích hợp cuối) và `d1d483d` (rà soát bài nộp)
+- Commit SHA cuối nộp lên Codelabs: lấy bằng `git rev-parse main` tại thời điểm nộp — mọi commit tự dẫn chiếu chính nó đều lỗi thời ngay khi có commit tiếp theo
 - Thành viên:
   - Hoàng: Dashboard, SLO, Alert, Incident Lead và tích hợp cuối
   - Đức Anh: Logging & PII
