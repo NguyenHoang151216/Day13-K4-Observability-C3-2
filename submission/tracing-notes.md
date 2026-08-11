@@ -102,7 +102,47 @@ Cách xác nhận trace là evidence hợp lệ: mở metadata, `prompt_source` 
 `local` nghĩa là chưa bật key, `local-fallback` nghĩa là có key nhưng fetch prompt lỗi (sai
 name/label/host).
 
-## 5. Chuẩn bị vấn đáp (rubric B1)
+## 5. Kiểm tra tích hợp với nhánh Logging & PII
+
+Đã merge `origin/DANH` (Checkpoint 1 của Đức Anh) vào branch tracing và gỡ conflict trên
+`app/main.py`: giữ `bind_contextvars` của Đức Anh trong route `chat`, giữ `_handle_chat` mang span
+`chat_request`. Bind chạy trước khi vào `_handle_chat` nên mọi log line trong request đều có
+context.
+
+Kết quả chạy thật sau merge (một request có PII trong câu hỏi):
+
+```text
+response correlation_id = req-72c0cb90
+header x-request-id     = req-72c0cb90
+header x-response-time  = 154.78 ms
+```
+
+```json
+{"service": "api", "payload": {"message_preview": "Refund policy? email [REDACTED_EMAIL] phone [REDACTED_PHONE_VN] card [REDACTED_C..."}, "event": "request_received", "user_id_hash": "2055254ee30a", "env": "dev", "correlation_id": "req-72c0cb90", "session_id": "s99", "model": "claude-sonnet-4-5", "feature": "qa", "level": "info", "ts": "2026-08-11T08:36:55.901251Z"}
+{"service": "api", "latency_ms": 150, "tokens_in": 42, "tokens_out": 107, "cost_usd": 0.001731, "quality_score": 0.8, "payload": {"answer_preview": "Starter answer..."}, "event": "response_sent", "user_id_hash": "2055254ee30a", "env": "dev", "correlation_id": "req-72c0cb90", "session_id": "s99", "model": "claude-sonnet-4-5", "feature": "qa", "level": "info", "ts": "2026-08-11T08:36:56.053051Z"}
+```
+
+Cùng một `correlation_id` xuất hiện ở response body, response header và mọi log line của request.
+Đây chính là giá trị được đẩy vào trace metadata trong `_handle_chat`, nên khi có Langfuse key thì
+từ một trace chậm sẽ tìm được đúng log line này. Phần còn thiếu duy nhất của chuỗi là ảnh trace —
+chờ key.
+
+Trạng thái toàn hệ thống sau merge:
+
+```text
+python -m pytest -q                  -> 26 passed
+python scripts/validate_logs.py      -> Estimated Score: 100/100, PII leaks 0
+python scripts/validate_dashboard.py -> HỢP LỆ: 6/6 panel
+```
+
+Một lỗi tự tìm ra và đã sửa (commit `de030b2`): `@observe` mặc định capture tham số của hàm được
+decorate, nên span `rag_retrieval` ban đầu gửi nguyên văn `message` lên Langfuse — mà
+`data/sample_queries.jsonl` có email, số điện thoại và số thẻ thật. `run()` đã tắt capture sẵn vì
+lý do này; span mới phải làm giống. Log được scrub nhưng trace thì không, nên PII có thể rò qua
+đường trace mà `validate_logs.py` không phát hiện được. Khi có key, mở span `rag_retrieval` trên
+Langfuse UI để xác nhận phần Input/Output trống.
+
+## 6. Chuẩn bị vấn đáp (rubric B1)
 
 **Trace và span khác nhau thế nào?** Trace là toàn bộ một request; span là một công đoạn bên
 trong trace. Một trace ở đây có ba tầng: `chat_request` → generation → `rag_retrieval`. Metrics
