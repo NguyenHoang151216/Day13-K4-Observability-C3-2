@@ -123,9 +123,12 @@ header x-response-time  = 154.78 ms
 ```
 
 Cùng một `correlation_id` xuất hiện ở response body, response header và mọi log line của request.
-Đây chính là giá trị được đẩy vào trace metadata trong `_handle_chat`, nên khi có Langfuse key thì
-từ một trace chậm sẽ tìm được đúng log line này. Phần còn thiếu duy nhất của chuỗi là ảnh trace —
-chờ key.
+Đây chính là giá trị được đẩy vào trace metadata trong `_handle_chat`.
+
+Sau khi có Langfuse key, chuỗi này đã được đóng lại bằng dữ liệu thật: trace
+`5aaa6a70d40f68161b21156fea394be3` có `metadata.correlation_id = req-19b85ce3` và tag
+`cid:req-19b85ce3`, tra đúng ra hai log line của request đó trong `data/logs.jsonl`. Chi tiết ở
+`evidence/06-trace-waterfall.txt` và mục 6 của `REPORT.md`.
 
 Trạng thái toàn hệ thống sau merge:
 
