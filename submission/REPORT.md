@@ -18,16 +18,22 @@
 
 - Evidence correlation ID:
 - Evidence PII redaction:
-- Evidence trace waterfall:
-- Giải thích một span đáng chú ý:
+- Evidence trace waterfall: *(chờ Langfuse key — sẽ là `evidence/06-trace-waterfall.png`)*
+- Giải thích một span đáng chú ý: `rag_retrieval`. Span này bọc lời gọi vector store và được tách
+  riêng khỏi span generation (`app/agent.py`, commit `f287602`). Ở chế độ practice với incident
+  `rag_slow`, retrieval chiếm ~2.5 s trong khi generation chỉ ~0.15 s, nên waterfall chỉ thẳng vào
+  retrieval là nơi gây chậm. Nếu không tách span, 2.5 s đó bị cộng vào thời gian model và kết luận
+  root cause sẽ sai chỗ.
 
 ## 4. Prompt versioning
 
-- Prompt name:
-- Version/label baseline:
-- Version/label candidate:
-- Trace ID của mỗi version:
-- Bằng chứng đổi label hoặc rollback:
+- Prompt name: `day13-chat` (đọc từ `LANGFUSE_PROMPT_NAME`, mặc định trong `app/prompt_management.py`)
+- Version/label baseline: *(chờ Langfuse key — v1, labels `baseline` + `production`)*
+- Version/label candidate: *(chờ Langfuse key — v2, label `candidate`)*
+- Trace ID của mỗi version: *(chờ Langfuse key)*
+- Bằng chứng đổi label hoặc rollback: *(chờ Langfuse key — `evidence/09-prompt-rollback.png`)*
+
+Nội dung prompt v1/v2 và checklist thao tác đã soạn sẵn trong [tracing-notes.md](tracing-notes.md).
 
 ## 5. Dashboard, SLO và alerts
 
@@ -52,4 +58,5 @@ Với mỗi thành viên, ghi rõ nhiệm vụ và link commit/PR tương ứng.
 
 | Thành viên | Phần việc | Commit/PR | Điều đã học |
 |---|---|---|---|
+| Phạm Tuấn Anh | Tracing & Prompt Version: span `rag_retrieval`, span gốc `chat_request`, đưa `correlation_id`/`feature`/`model`/`env` vào trace metadata, đưa `latency_ms`/`quality_score` vào generation metadata, test cho trace metadata | `f287602`, `6b2d50f`, `9f5d1d1` (branch `feature/tuan-anh-tracing-prompts`) | Metrics chỉ nói *có* vấn đề, trace nói *ở đâu*, log nói *tại sao* — và ba tầng chỉ nối được với nhau nhờ correlation ID. Một span đặt sai chỗ đủ để kết luận sai root cause: nếu retrieval không có span riêng thì 2.5 s của vector store bị tính vào thời gian model. |
 | | | | |
