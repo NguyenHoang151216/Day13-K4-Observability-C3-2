@@ -5,7 +5,7 @@
 - Tên nhóm: K4 — Day 13 Observability
 - Repository URL: `https://github.com/NguyenHoang151216/Day13-K4-Observability-C3-2`
 - Nhánh nộp bài: `main`
-- Commit nền trước vòng hoàn thiện cuối: `dbdd4c8`
+- Commit hoàn thiện kỹ thuật và evidence: `d059d87`
 - Thành viên:
   - Hoàng: Dashboard, SLO, Alert, Incident Lead và tích hợp cuối
   - Đức Anh: Logging & PII
@@ -66,7 +66,7 @@ Span đáng chú ý là `rag_retrieval`: nó tách thời gian vector-store kh�
 
 | Thành viên | Phần việc | Commit/PR | Điều đã học |
 |---|---|---|---|
-| Hoàng | Dashboard 6 panel, metrics, SLO, alerts, runbook, challenge, report và tích hợp cuối | `44bfa98`, `dbdd4c8` | Nối SLI/SLO với threshold và dùng Metrics → Traces → Logs để chứng minh root cause |
+| Hoàng | Dashboard 6 panel, metrics, SLO, alerts, runbook, challenge, report và tích hợp cuối | `44bfa98`, `dbdd4c8`, `d059d87` | Nối SLI/SLO với threshold và dùng Metrics → Traces → Logs để chứng minh root cause |
 | Đức Anh | JSON logging, correlation ID, enrichment và PII redaction | `cf192b3` | Thiết kế context log xuyên request và redact trước khi dữ liệu rời ứng dụng |
 | Tuấn Anh | Langfuse tracing, prompt versioning, retrieval span và trace metadata | `f287602`, `6b2d50f`, `9f5d1d1`, merge PR `7968561` | Trace phải tách đúng span và liên kết log bằng correlation ID để khoanh vùng chính xác |
 
