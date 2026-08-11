@@ -1,21 +1,31 @@
 Evidence 05 - Danh sach traces tren Langfuse
-Project host : 
-Tong so trace: 42  (yeu cau toi thieu 10)
 
-trace_id                           name           timestamp              label/version
+Project: us.cloud.langfuse.com/project/cmsog361b001nad0ixiuwxso7
+Tong so trace: 33  (yeu cau toi thieu 10)
+Quet PII: 0 ro tren toan bo trace (scripts/check_trace_pii.py)
+
+trace_id                           name           timestamp (UTC)        prompt label/version
 ----------------------------------------------------------------------------------------------------
 533953752ed49cf99482664ba53f53ad   chat_request   2026-08-11 09:37:22    production/v3
 6d6fb754a6066dad93895defb85717c3   chat_request   2026-08-11 09:37:15    production/v3
-2237a94e0219932224f7df5f9ab12593   chat_request   2026-08-11 09:37:15    production/v3
 1a9a15968338b2df810e999b2e970efc   chat_request   2026-08-11 09:37:14    production/v3
 6ca831a20a3f07978f62deb3b6694b59   chat_request   2026-08-11 09:37:14    production/v3
 1fa4a2f293a2565cba560fc525ac0a94   chat_request   2026-08-11 09:37:14    production/v3
-40feec8434c6fd6d1527e0ffd7442bdf   chat_request   2026-08-11 09:37:14    production/v3
 d1718cabccf3722eb1798de43c287419   chat_request   2026-08-11 09:37:14    production/v3
 6eb692b2325b0ed3226d818dfbaf1080   chat_request   2026-08-11 09:37:14    production/v3
 dd386b09bdb019d6f2293418eb6d9a2e   chat_request   2026-08-11 09:37:14    production/v3
-f36bbdd9635df509d1cd12c9ba267f40   chat_request   2026-08-11 09:37:12    production/v3
 f1a7c1995cf72cf20343f41a8dc6f4c1   chat_request   2026-08-11 09:37:12    candidate/v4
 52e243a63afa52ea52d47a2adc797912   chat_request   2026-08-11 09:37:10    baseline/v3
 2b9721a372b502dae8eeaa7d0cbc2fef   chat_request   2026-08-11 09:32:50    production/v1
 5aaa6a70d40f68161b21156fea394be3   chat_request   2026-08-11 09:32:47    production/v1
+a1b68ad9de6cea38e370950526bed892   chat_request   2026-08-11 09:32:44    production/v1
+a741e397aa7fc050cd7693ff49f58539   chat_request   2026-08-11 09:32:42    production/v1
+3d1d77f3d53b04e29f3f6d656c15b015   chat_request   2026-08-11 09:32:39    production/v1
+06d1a4fd37f544fd3b3981b1464307ed   chat_request   2026-08-11 09:32:28    production/v1
+4e9743d9f4812353c97c66f03a4fdd54   chat_request   2026-08-11 09:32:27    production/v1
+b91b6ce34955550863751526392523c3   chat_request   2026-08-11 09:32:27    production/v1
+1a00ac599b44608e3496cc4d7dd8d0c9   chat_request   2026-08-11 09:32:27    production/v1
+94caaa702d269527f9abd0b7d1cc5c36   chat_request   2026-08-11 09:32:27    production/v1
+
+Ghi chu: moi trace deu co metadata correlation_id, feature, model, env va prompt_*,
+cung tag cid:<correlation_id> de loc nhanh tren UI.

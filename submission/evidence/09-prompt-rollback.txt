@@ -35,3 +35,33 @@ tags           : ['cid:req-726e9dea', 'claude-sonnet-4-5', 'lab', 'monitoring']
 
 Doc: cung label production nhung prompt_version doi tu 2 ve 1, chung minh rollback co hieu luc ma khong can sua code hay deploy lai.
 tokens_in doi 55 -> 35 xac nhan noi dung prompt that su khac nhau.
+
+
+Trang thai cuoi cung tren Langfuse
+----------------------------------
+  baseline   -> version 1
+  candidate  -> version 2
+  production -> version 1
+
+Request xac nhan chay sau khi chot trang thai:
+  correlation_id : req-4dfc5f6b
+  trace_id       : bfce421b8e377a7c577430434ef48aa2
+  url            : https://us.cloud.langfuse.com/project/cmsog361b001nad0ixiuwxso7/traces/bfce421b8e377a7c577430434ef48aa2
+  prompt_label   : production
+  prompt_version : 1
+  prompt_source  : langfuse
+
+
+Luu y ve version 3 va 4
+-----------------------
+Prompt day13-chat co 4 version. Version 3 va 4 la ban TRUNG NOI DUNG voi version 1 va 2,
+sinh ra do script setup prompt bi chay lai lan thu hai. Langfuse khong cho xoa version qua API
+(chi co create/get/list), nen chung duoc giu nguyen va KHONG gan label, khong duoc dung trong
+bat ky evidence nao.
+
+Bai hoc van hanh: `create_prompt` voi cung mot ten LUON tao version moi chu khong ghi de, va
+label truyen vao se chuyen sang version moi do. Chay lai script setup lan thu hai da am tham
+keo baseline/production sang v3 va candidate sang v4. Phat hien duoc vi evidence 05 in ra
+prompt label/version cua tung trace va thay production/v3 thay vi production/v1.
+Cach phong: truoc khi tao, kiem tra prompt da ton tai chua; hoac doc lai label mapping sau moi
+thao tac thay vi tin la script chay mot lan.

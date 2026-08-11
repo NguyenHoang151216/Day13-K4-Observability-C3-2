@@ -13,8 +13,8 @@
 ## 2. Kết quả kỹ thuật
 
 - Điểm `validate_logs.py`: **100/100** sau khi Langfuse được cấu hình và chạy lại (79 log records, 36 correlation ID, 0 PII leak). Con số 30/100 trước đó là do chạy trên log sinh ra trước khi merge phần Logging & PII.
-- Tổng số traces: **29** trên Langfuse (`us.cloud.langfuse.com`), vượt mức tối thiểu 10. `/health` báo `tracing_enabled: true`.
-- Số PII leak còn lại: 0 trong log (`validate_logs.py`) và 0 trong trace (`scripts/check_trace_pii.py`). Xem `evidence/13-trace-pii-scan.txt`.
+- Tổng số traces: **33** trên Langfuse (`us.cloud.langfuse.com`), vượt mức tối thiểu 10. `/health` báo `tracing_enabled: true`.
+- Số PII leak còn lại: **0** ở cả hai đường rò — log (`validate_logs.py`) và trace (`scripts/check_trace_pii.py`, quét 64 trường input/output trên 33 trace). 9 trace nhiễm PII sinh ra trước khi sửa đã được xoá khỏi Langfuse. Xem `evidence/13-trace-pii-scan.txt`.
 - Link/đường dẫn dashboard: `evidence/dashboard.html`; cần chụp thêm `evidence/11-dashboard-6-panels.png` trước khi nộp.
 
 ## 3. Logging và tracing
@@ -41,6 +41,8 @@
   - Rollout `production` → v2: trace `9052d2eb943b65080e1de7b472cde5dd` (`prompt_label=production`, `prompt_version=2`)
   - Rollback `production` → v1: trace `3ff0d530672725599cc0167d64a0129b` (`prompt_label=production`, `prompt_version=1`)
   - Cùng một label nhưng version đổi 2 → 1 mà không sửa code hay deploy lại; `tokens_in` đổi 55 → 35 xác nhận nội dung prompt thực sự khác nhau.
+- Trạng thái chốt trên Langfuse: `baseline` → v1, `candidate` → v2, `production` → v1. Request xác nhận cuối: trace `bfce421b8e377a7c577430434ef48aa2` (`production` / v1 / `langfuse`).
+- Prompt `day13-chat` có 4 version. **v3 và v4 là bản trùng nội dung với v1 và v2**, sinh ra do script setup prompt bị chạy lại lần thứ hai — `create_prompt` với cùng tên luôn tạo version mới chứ không ghi đè, và label truyền vào bị kéo sang version mới. Langfuse không cho xoá version qua API nên chúng được giữ nguyên, **không gắn label và không dùng trong bất kỳ evidence nào**. Chi tiết ở `evidence/09-prompt-rollback.txt`.
 
 Nội dung prompt v1/v2 và checklist thao tác nằm trong [tracing-notes.md](tracing-notes.md).
 

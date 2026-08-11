@@ -65,8 +65,42 @@ Log tuong ung van ghi day du va da duoc redact:
   "message_preview": "Refund policy? email [REDACTED_EMAIL] phone [REDACTED_PHONE_VN] card [REDACTED_C..."
 
 
+XOA TRACE DA NHIEM
+------------------
+Sua code chi chan ro moi. 9 trace tao truoc luc sua van con PII nguyen van tren Langfuse, nen
+da xoa bang `client.api.trace.delete_multiple`. Con so la 9 chu khong phai 6: lan quet dau
+gioi han `--limit 40` nen bo sot 3 trace tu lan chay load_test som hon. Quet lai toan bo moi ra
+du.
+
+Danh sach da xoa:
+  2237a94e0219932224f7df5f9ab12593  chat_request.input : credit_card
+  40feec8434c6fd6d1527e0ffd7442bdf  chat_request.input : phone_vn
+  f36bbdd9635df509d1cd12c9ba267f40  chat_request.input : email
+  165fbdc84873c7e1f48fdb31908766ad  chat_request.input : credit_card
+  e38ac09a61a4e173b1b267a1e1afd2fe  chat_request.input : phone_vn
+  8c2184fa050e0d10dbaeea9f0ee174ee  chat_request.input : email
+  8d5b76ece94ea48b5be3904ad33000a4  chat_request.input : credit_card
+  23287bc8201363f5cf7f374517dd9413  chat_request.input : phone_vn
+  f1cfbf4e4df88457b6db4c561a8bc781  chat_request.input : email
+
+
+KET QUA CUOI
+------------
+$ python scripts/check_trace_pii.py --limit 100
+Da quet 64 truong input/output tren 33 trace.
+
+SACH: khong tim thay PII nguyen van trong trace.
+
+Exit code 0.
+
+
 BAI HOC
 -------
 PII co it nhat hai duong ro: log va trace. Hai duong nay do boi hai nguoi khac nhau va bang hai
 cong cu khac nhau, nen de lot. Bat ky span moi nao them vao deu phai tat capture_input/output,
 va nen chay `scripts/check_trace_pii.py` truoc khi nop.
+
+Hai diem nua rut ra khi xu ly su co nay:
+1. Sua code khong lam sach du lieu da gui di. Phai xoa ban ghi da nhiem nhu mot buoc rieng.
+2. Quet gioi han (`--limit 40`) tao cam giac an toan gia. Con so 6 ban dau thieu 3 truong hop;
+   chi khi quet toan bo moi ra dung 9.
