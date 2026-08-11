@@ -26,10 +26,23 @@ class LabAgent:
         self.model = model
         self.llm = FakeLLM(model=model)
 
+    @observe(name="rag_retrieval")
+    def _retrieve(self, message: str) -> list[str]:
+        # Span riêng cho retrieval: nếu vector store chậm, waterfall chỉ ra đúng span này
+        # thay vì gộp thời gian vào generation.
+        return retrieve(message)
+
     @observe(as_type="generation", capture_input=False, capture_output=False)
-    def run(self, user_id: str, feature: str, session_id: str, message: str) -> AgentResult:
+    def run(
+        self,
+        user_id: str,
+        feature: str,
+        session_id: str,
+        message: str,
+        correlation_id: str = "",
+    ) -> AgentResult:
         started = time.perf_counter()
-        docs = retrieve(message)
+        docs = self._retrieve(message)
         langfuse_client = get_langfuse_client()
         prompt = resolve_prompt(
             langfuse_client,
@@ -46,7 +59,7 @@ class LabAgent:
         langfuse_client.update_current_trace(
             user_id=hash_user_id(user_id),
             session_id=session_id,
-            tags=["lab", feature, self.model],
+            tags=["lab", feature, self.model] + ([f"cid:{correlation_id}"] if correlation_id else []),
             metadata={
                 "prompt_name": prompt.name,
                 "prompt_label": prompt.label,
@@ -64,6 +77,9 @@ class LabAgent:
                 "prompt_version": prompt.version,
                 "prompt_source": prompt.source,
                 "prompt_fetch_error": prompt.fetch_error,
+                "correlation_id": correlation_id,
+                "latency_ms": latency_ms,
+                "quality_score": quality_score,
             },
             usage_details={
                 "prompt_tokens": response.usage.input_tokens,
