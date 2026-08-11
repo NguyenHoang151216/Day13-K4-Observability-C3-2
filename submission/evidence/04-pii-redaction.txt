@@ -1,11 +1,20 @@
-Checkpoint 1 PII redaction evidence
+Checkpoint 1 PII redaction evidence — 2026-08-11
 
-Synthetic request 1 message preview after logging processor:
-Contact [REDACTED_EMAIL] or [REDACTED_PHONE_VN]
+Verified log examples:
+- line 37: email -> [REDACTED_EMAIL]
+- line 43: Vietnamese phone -> [REDACTED_PHONE_VN]
+- line 51: credit card -> [REDACTED_CREDIT_CARD]
 
-Synthetic request 2 message preview after logging processor:
-[REDACTED_PASSPORT] and card [REDACTED_CREDIT_CARD]
+Validator result: Potential PII leaks detected: 0.
 
-Validator result: Potential PII leaks detected: 0
+Tracing privacy controls:
+- root chat_request: capture_input=False, capture_output=False
+- generation run: capture_input=False, capture_output=False
+- rag_retrieval: capture_input=False, capture_output=False
+- trace user_id and session_id are SHA-256-derived 12-character hashes
 
-No original email, phone number, passport number, or card number is retained in this evidence file.
+Langfuse API verification:
+- post-fix traces: 28, all with empty trace input
+- post-fix observations: 84
+- non-empty observation inputs/outputs: 0/0
+- observations containing email, phone or card pattern: 0

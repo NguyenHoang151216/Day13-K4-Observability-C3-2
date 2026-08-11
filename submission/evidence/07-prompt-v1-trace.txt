@@ -1,0 +1,13 @@
+Checkpoint 2 baseline prompt trace — 2026-08-11
+
+- Prompt name: day13-chat
+- Langfuse version: 1
+- Label used by request: baseline
+- Current labels: baseline, production
+- Trace ID: cd6f5b3ac0efd197c174717a80fe84db
+- Correlation ID: req-baseline-0811
+- Trace input: empty
+- User/session identifiers: hashed
+- Trace structure: chat_request → run/generation → rag_retrieval
+
+The same input was used for this trace and the candidate trace.

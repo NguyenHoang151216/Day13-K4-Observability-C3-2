@@ -48,6 +48,8 @@ def test_agent_links_prompt_version_to_trace_and_generation(monkeypatch) -> None
     )
 
     trace_metadata = client.trace_updates[-1]["metadata"]
+    assert client.trace_updates[-1]["user_id"] == agent_module.hash_user_id("student-01")
+    assert client.trace_updates[-1]["session_id"] == agent_module.hash_user_id("session-01")
     generation_update = client.generation_updates[-1]
     assert trace_metadata == {
         "prompt_name": "day13-chat",

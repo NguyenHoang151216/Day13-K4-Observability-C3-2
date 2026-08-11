@@ -61,7 +61,7 @@ class LabAgent:
 
         langfuse_client.update_current_trace(
             user_id=hash_user_id(user_id),
-            session_id=session_id,
+            session_id=hash_user_id(session_id),
             tags=["lab", feature, self.model] + ([f"cid:{correlation_id}"] if correlation_id else []),
             metadata={
                 "prompt_name": prompt.name,

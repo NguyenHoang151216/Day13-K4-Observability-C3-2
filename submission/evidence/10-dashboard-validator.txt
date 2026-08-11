@@ -1,6 +1,7 @@
-Command: python scripts/validate_dashboard.py
-Result: HỢP LỆ: 6/6 panel có trong dashboard contract.
+Checkpoint 2 dashboard validator evidence — 2026-08-11
 
-Related verification:
-Command: python -m pytest -q
-Result: 27 passed, 2 deprecation warnings
+Command:
+python scripts/validate_dashboard.py
+
+Result:
+HỢP LỆ: 6/6 panel có trong dashboard contract.

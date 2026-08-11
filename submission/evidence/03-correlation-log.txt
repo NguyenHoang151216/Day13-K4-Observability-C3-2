@@ -1,20 +1,19 @@
-Checkpoint 1 correlation and metadata evidence
+Checkpoint 1 correlation ID evidence — 2026-08-11
 
-Request 1:
-event=request_received
-correlation_id=req-13d18dee
-user_id_hash=eb881d5bf23d
-session_id=cp1-session-01
-feature=qa
-model=claude-sonnet-4-5
-env=dev
+Challenge trace ID: 64cda54853c885a04821c78dc167dfb3
+Correlation ID: req-8f7c3f95
 
-Response 1:
-event=response_sent
-correlation_id=req-13d18dee
-session_id=cp1-session-01
-feature=qa
-model=claude-sonnet-4-5
-env=dev
+request_received (data/logs.jsonl line 56):
+- correlation_id=req-8f7c3f95
+- user_id_hash=f00ba60b3772
+- session_id=k4-challenge-s01
+- feature=monitoring
+- model=claude-sonnet-4-5
+- env=dev
 
-Request 2 used a distinct correlation ID: req-69ee5b12.
+response_sent (data/logs.jsonl line 57):
+- correlation_id=req-8f7c3f95
+- latency_ms=2650
+- quality_score=0.8
+
+The response header, Langfuse trace metadata, and both log events use the same correlation ID.

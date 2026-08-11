@@ -1,0 +1,13 @@
+Challenge trace evidence — 2026-08-11
+
+Trace ID: 64cda54853c885a04821c78dc167dfb3
+Correlation ID: req-8f7c3f95
+Prompt: day13-chat / production / version 1
+Trace automatic input: empty
+
+Waterfall:
+- chat_request: 2660 ms
+- run generation: 2652 ms
+- rag_retrieval: 2501 ms
+
+The rag_retrieval span consumed about 94% of the trace duration, isolating the slow component.

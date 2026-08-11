@@ -1,0 +1,13 @@
+Challenge log evidence — 2026-08-11
+
+Trace ID: 64cda54853c885a04821c78dc167dfb3
+Correlation ID: req-8f7c3f95
+
+data/logs.jsonl line 56:
+event=request_received, feature=monitoring, correlation_id=req-8f7c3f95
+
+data/logs.jsonl line 57:
+event=response_sent, latency_ms=2650, quality_score=0.8, correlation_id=req-8f7c3f95
+
+Implementation root cause:
+app/mock_rag.py calls time.sleep(2.5) when rag_slow is enabled. The synchronous blocking call runs in the async request path, serializing concurrent requests.

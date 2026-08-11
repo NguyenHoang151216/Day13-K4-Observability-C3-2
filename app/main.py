@@ -42,9 +42,9 @@ async def metrics() -> dict:
     return snapshot()
 
 
-@observe(name="chat_request")
+@observe(name="chat_request", capture_input=False, capture_output=False)
 def _handle_chat(body: ChatRequest, correlation_id: str) -> ChatResponse:
-    """Span gốc của trace. Tách khỏi route vì @observe làm hỏng signature FastAPI (422)."""
+    """Span gốc của trace, không capture request/response vì chúng có thể chứa PII."""
     # Correlation ID phải nằm ở trace level: đây là khóa nối Metrics -> Traces -> Logs.
     # Không gắn vào metadata của agent vì test public so sánh dict đó bằng tuyệt đối.
     get_langfuse_client().update_current_trace(

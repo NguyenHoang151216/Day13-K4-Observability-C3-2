@@ -29,7 +29,7 @@ Quyết định thứ hai: `correlation_id` đặt ở **trace level** (`app/mai
 metadata đó bằng đẳng thức tuyệt đối — thêm khóa là vỡ public test. Langfuse merge metadata giữa
 các lần update trên cùng một trace nên kết quả cuối vẫn đủ trường.
 
-## 2. Số liệu practice đo được (chưa có Langfuse key)
+## 2. Số liệu practice và challenge đã kiểm chứng với Langfuse
 
 Chạy `scripts/load_test.py` (10 query) trước và sau `scripts/inject_incident.py --scenario rag_slow`,
 đọc từ `/metrics`:
@@ -80,19 +80,16 @@ Answer in at most 3 sentences. Cite the retrieved docs when they are relevant.
 Thay đổi ở v2 cố ý nhỏ và chỉ về format. Lab không chấm prompt nào hay hơn, chỉ chấm khả năng
 truy xuất version, đổi label và rollback.
 
-## 4. Checklist thao tác khi có key
+## 4. Checklist thao tác đã hoàn thành
 
-1. Điền `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` vào `.env`, restart uvicorn.
-2. Kiểm tra `/health` trả `tracing_enabled: true`.
-3. Tạo v1, gắn `baseline` và `production`.
-4. Tạo v2, gắn `candidate`.
-5. `LANGFUSE_PROMPT_LABEL=baseline` → restart → chạy một request → ghi trace ID.
-6. `LANGFUSE_PROMPT_LABEL=candidate` → restart → chạy cùng input → ghi trace ID.
-7. Chuyển `production` sang v2, chạy một request.
-8. Rollback `production` về v1, chụp ảnh trước/sau.
-9. `python scripts/load_test.py` một đến hai lần để có ≥10 traces.
-10. Chụp `05-trace-list.png`, `06-trace-waterfall.png`, `07-prompt-v1-trace.png`,
-    `08-prompt-v2-trace.png`, `09-prompt-rollback.png` vào `submission/evidence/`.
+1. `/health` trả `tracing_enabled: true`.
+2. Prompt v1 có labels `baseline`, `production`; v2 có label `candidate`.
+3. Trace baseline: `cd6f5b3ac0efd197c174717a80fe84db`.
+4. Trace candidate: `b5e48735478a796e2de2e5a2eda8b5b0`.
+5. Đã promote `production` sang v2 và rollback về v1.
+6. Có 28 traces sạch sinh sau privacy fix, vượt yêu cầu tối thiểu 10.
+7. Root span, generation và retrieval đều tắt capture input/output; user/session ID trên trace được băm.
+8. Evidence text/API đã cập nhật trong `submission/evidence/05` đến `09`.
 
 Bẫy: `resolve_prompt` cache prompt 60 giây (`cache_ttl_seconds=60`) và đọc label từ biến môi
 trường. Sau mỗi lần đổi `.env` hoặc đổi label phải restart uvicorn hoặc chờ hơn 60 giây, nếu
@@ -123,14 +120,13 @@ header x-response-time  = 154.78 ms
 ```
 
 Cùng một `correlation_id` xuất hiện ở response body, response header và mọi log line của request.
-Đây chính là giá trị được đẩy vào trace metadata trong `_handle_chat`, nên khi có Langfuse key thì
-từ một trace chậm sẽ tìm được đúng log line này. Phần còn thiếu duy nhất của chuỗi là ảnh trace —
-chờ key.
+Trace challenge `64cda54853c885a04821c78dc167dfb3` mang correlation ID
+`req-8f7c3f95`, trùng với log dòng 56–57, nên chuỗi Metrics → Traces → Logs đã hoàn tất.
 
 Trạng thái toàn hệ thống sau merge:
 
 ```text
-python -m pytest -q                  -> 26 passed
+python -m pytest -q                  -> 32 passed
 python scripts/validate_logs.py      -> Estimated Score: 100/100, PII leaks 0
 python scripts/validate_dashboard.py -> HỢP LỆ: 6/6 panel
 ```
@@ -141,6 +137,10 @@ decorate, nên span `rag_retrieval` ban đầu gửi nguyên văn `message` lên
 lý do này; span mới phải làm giống. Log được scrub nhưng trace thì không, nên PII có thể rò qua
 đường trace mà `validate_logs.py` không phát hiện được. Khi có key, mở span `rag_retrieval` trên
 Langfuse UI để xác nhận phần Input/Output trống.
+
+Vòng hoàn thiện cuối áp dụng cùng nguyên tắc cho span gốc `chat_request`: đặt
+`capture_input=False`, `capture_output=False`, đồng thời băm `session_id` trước khi gửi lên
+Langfuse. Kiểm tra API xác nhận 28/28 trace sau bản sửa có automatic input rỗng.
 
 ## 6. Chuẩn bị vấn đáp (rubric B1)
 

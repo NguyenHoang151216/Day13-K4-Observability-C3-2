@@ -1,0 +1,13 @@
+Checkpoint 2 candidate prompt trace — 2026-08-11
+
+- Prompt name: day13-chat
+- Langfuse version: 2
+- Label used by request: candidate
+- Current labels: candidate
+- Trace ID: b5e48735478a796e2de2e5a2eda8b5b0
+- Correlation ID: req-candidate-0811
+- Trace input: empty
+- User/session identifiers: hashed
+- Trace structure: chat_request → run/generation → rag_retrieval
+
+The same input was used for this trace and the baseline trace.

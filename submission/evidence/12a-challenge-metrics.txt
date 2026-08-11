@@ -1,0 +1,18 @@
+Challenge metrics evidence — 2026-08-11
+
+Baseline (10 requests):
+- P50: 150 ms
+- P95/P99: 960 ms
+- Error rate: 0%
+- Quality average: 0.88
+
+After rag_slow challenge (15 cumulative requests):
+- P50: 150 ms
+- P95/P99: 2651 ms
+- Error rate: 0%
+- Quality average: 0.8667
+- Challenge threshold: 2000 ms
+
+Client-observed challenge latency:
+- req-8f7c3f95: 7970.0 ms
+- remaining four concurrent requests: 13279.1–13281.7 ms

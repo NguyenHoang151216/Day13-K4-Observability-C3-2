@@ -1,0 +1,17 @@
+Checkpoint 2 prompt rollback audit — 2026-08-11
+
+Prompt: day13-chat
+
+Initial state:
+- Version 1 labels: baseline, production
+- Version 2 labels: candidate
+
+Promotion:
+- Version 1 labels: baseline
+- Version 2 labels: candidate, production
+
+Rollback:
+- Version 1 labels: baseline, production
+- Version 2 labels: candidate
+
+The final safe state was verified through the Langfuse API: production points to version 1.

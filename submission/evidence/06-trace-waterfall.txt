@@ -1,0 +1,15 @@
+Checkpoint 2 trace waterfall evidence — 2026-08-11
+
+Challenge trace: 64cda54853c885a04821c78dc167dfb3
+Correlation ID: req-8f7c3f95
+
+chat_request (SPAN) — 2660 ms
+└── run (GENERATION) — 2652 ms
+    └── rag_retrieval (SPAN) — 2501 ms
+
+The retrieval span accounts for about 94% of the server-side trace duration and is the abnormal span used in the challenge investigation.
+
+Privacy verification:
+- trace input is empty
+- trace output is not automatically captured
+- user and session identifiers are hashed
