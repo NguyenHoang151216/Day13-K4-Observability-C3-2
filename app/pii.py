@@ -8,7 +8,11 @@ PII_PATTERNS: dict[str, str] = {
     "phone_vn": r"(?<!\d)(?:\+84|0)(?:[ .-]?\d){9}(?!\d)",
     "cccd": r"\b\d{12}\b",
     "credit_card": r"\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b",
-    # TODO: Add more patterns (e.g., Passport, Vietnamese address keywords)
+    "passport": r"(?i)\b(?:passport|hộ\s*chiếu)\s*(?:number|no\.?|số)?\s*[:#-]?\s*[A-Z]\d{7,8}\b",
+    "address_vn": (
+        r"(?i)\b(?:địa\s*chỉ|address)\s*[:#-]?\s*"
+        r"[^\n,;]{1,100}(?:,\s*[^\n,;]{1,60}){0,3}"
+    ),
 }
 
 

@@ -1,0 +1,11 @@
+Checkpoint 1 PII redaction evidence
+
+Synthetic request 1 message preview after logging processor:
+Contact [REDACTED_EMAIL] or [REDACTED_PHONE_VN]
+
+Synthetic request 2 message preview after logging processor:
+[REDACTED_PASSPORT] and card [REDACTED_CREDIT_CARD]
+
+Validator result: Potential PII leaks detected: 0
+
+No original email, phone number, passport number, or card number is retained in this evidence file.
