@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 13 AI Observability</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, Segoe UI, sans-serif; background:#0b1220; color:#e5eefc; }
+    body { margin:0; padding:28px; background:linear-gradient(145deg,#0b1220,#101b31); }
+    header { display:flex; justify-content:space-between; gap:20px; align-items:end; margin-bottom:22px; }
+    h1 { margin:0; font-size:26px; font-weight:600; }
+    .meta { color:#9db0cf; text-align:right; font-size:13px; }
+    main { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    section { background:#131f35; border:1px solid #263956; border-radius:14px; padding:18px; min-height:178px; }
+    h2 { margin:0 0 4px; font-size:16px; font-weight:600; }
+    .threshold { color:#86a0c8; font-size:12px; margin-bottom:18px; }
+    .primary { font-size:30px; font-weight:650; margin:12px 0 4px; }
+    .sub { color:#9db0cf; font-size:13px; }
+    .metric-row { display:grid; grid-template-columns:60px 1fr; gap:5px 12px; margin:10px 0; align-items:center; }
+    .metric-row strong { text-align:right; }
+    .bar { grid-column:1 / -1; height:7px; border-radius:8px; background:#223451; overflow:hidden; }
+    .bar i { display:block; height:100%; background:#62a8ff; border-radius:8px; }
+    ul { list-style:none; padding:0; margin:12px 0 0; }
+    li { display:flex; justify-content:space-between; border-top:1px solid #263956; padding:8px 0; }
+    .ok { color:#74d7a4; } .warn { color:#ffca70; }
+    .empty { color:#9db0cf; font-size:13px; }
+    footer { margin-top:16px; color:#7187aa; font-size:12px; }
+    @media (max-width:900px) { main { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:600px) { body { padding:16px; } header { display:block; } .meta { text-align:left; margin-top:8px; } main { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>Day 13 AI Observability</h1><div class="sub">Operational view from data/logs.jsonl</div></div>
+    <div class="meta">Time range: last 60 minutes<br>Refresh contract: 30 seconds<br>Generated: 2026-08-11 08:39 UTC</div>
+  </header>
+  <main>
+    <section><h2>Latency percentiles</h2><div class="threshold">Threshold: p95 ≤ 3000 ms</div><div class="metric-row"><span>P50</span><strong>150 ms</strong><div class="bar"><i style="width:5.0%"></i></div></div><div class="metric-row"><span>P95</span><strong>2651 ms</strong><div class="bar"><i style="width:88.4%"></i></div></div><div class="metric-row"><span>P99</span><strong>2651 ms</strong><div class="bar"><i style="width:88.4%"></i></div></div></section>
+    <section><h2>Request traffic</h2><div class="threshold">Threshold: rate_per_minute ≥ 1 requests_per_minute</div><div class="primary">15.00</div><div class="sub">requests/minute · 15 total requests</div></section>
+    <section><h2>Error rate and breakdown</h2><div class="threshold">Threshold: error_rate_pct ≤ 2 percent</div><div class="primary ok">0.00%</div><div class="sub">0 failed requests</div><ul><li><span>No errors</span><strong>0</strong></li></ul></section>
+    <section><h2>Cost over time</h2><div class="threshold">Threshold: total ≤ 2.5 usd</div><div class="primary">$0.0298</div><div class="sub">total USD in selected window</div><div class="metric-row"><span>08:39</span><strong>$0.0298</strong><div class="bar"><i style="width:100.0%"></i></div></div></section>
+    <section><h2>Input and output tokens</h2><div class="threshold">Threshold: sum_by_field ≤ 50000 tokens</div><div class="metric-row"><span>Input</span><strong>505</strong><div class="bar"><i style="width:26.8%"></i></div></div><div class="metric-row"><span>Output</span><strong>1,883</strong><div class="bar"><i style="width:100.0%"></i></div></div></section>
+    <section><h2>Quality proxy</h2><div class="threshold">Threshold: mean ≥ 0.75 score_0_to_1</div><div class="primary ok">0.867</div><div class="sub">mean quality score (0–1)</div><div class="metric-row"><span>Quality</span><strong>0.867</strong><div class="bar"><i style="width:86.7%"></i></div></div></section>
+  </main>
+  <footer>Contains aggregate observability signals only; request payloads and user identifiers are not embedded.</footer>
+</body>
+</html>
