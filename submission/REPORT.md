@@ -54,6 +54,25 @@ Span đáng chú ý là `rag_retrieval`: nó tách thời gian vector-store kh�
 - Ba alert theo triệu chứng: high latency, elevated error rate và degraded quality.
 - Runbook tại `docs/alerts.md` dùng luồng Metrics → Traces → Logs.
 
+## 5b. Bonus — Custom automation
+
+Ba script tự kiểm tra, không chồng nhau về phạm vi:
+
+| Script | Kiểm tra gì | Nguồn ngưỡng |
+|---|---|---|
+| `scripts/validate_logs.py` | Schema, correlation ID, enrichment và PII trong `data/logs.jsonl` | `config/logging_schema.json` |
+| `scripts/check_trace_pii.py` | PII trong input/output của span trên Langfuse — đường rò mà log validator mù hoàn toàn | `app/pii.PII_PATTERNS` |
+| `scripts/detect_anomalies.py` | Đối chiếu log với SLO: latency P95, error rate, cost, quality, PII và dòng log hỏng | `config/slo.yaml` + `app/pii.PII_PATTERNS` |
+
+`detect_anomalies.py` là phần trả lời cho mục *Custom Automation*: đọc `data/logs.jsonl`, tự phát hiện anomaly và **trỏ ra correlation ID cụ thể** để mở trace — tức là tự động hoá đúng bước đầu của luồng Metrics → Traces → Logs. Không hard-code ngưỡng: mọi objective đọc từ `config/slo.yaml`, cùng nguồn với dashboard và alert rules nên ba nơi không bao giờ lệch định nghĩa. Exit code 1 khi có anomaly nên chạy được trong CI hoặc như bước pre-submit; có `--json` cho máy đọc.
+
+Kết quả hai trạng thái, chi tiết ở `evidence/14-anomaly-detection.txt`:
+
+- Bình thường: `SẠCH`, exit 0 — kèm bảng số đo được so với SLO (P95 `2651 ms` so với SLO `3000 ms`, tức chỉ còn cách 349 ms).
+- Có sự cố (`inject_incident.py --scenario tool_fail`): bắt `error_rate_pct = 100.00%` vượt SLO `2%`, liệt kê 5 correlation ID kèm `error_type`, exit 1.
+
+Kiểm thử: `tests/test_detect_anomalies.py`, 8 test.
+
 ## 6. Điều tra challenge
 
 - Challenge: `day13-k4-observability-v1`, incident `rag_slow`, feature `monitoring`.
@@ -71,7 +90,7 @@ Span đáng chú ý là `rag_retrieval`: nó tách thời gian vector-store kh�
 |---|---|---|---|
 | Hoàng | Dashboard 6 panel, metrics, SLO, alerts, runbook, challenge, report và tích hợp cuối | `44bfa98`, `dbdd4c8`, `ccc5009`, `891ed67` | Nối SLI/SLO với threshold và dùng Metrics → Traces → Logs để chứng minh root cause |
 | Đức Anh | JSON logging, correlation ID, enrichment và PII redaction | `cf192b3` | Thiết kế context log xuyên request và redact trước khi dữ liệu rời ứng dụng |
-| Tuấn Anh | Langfuse tracing, prompt versioning, retrieval span và trace metadata; phát hiện và sửa rò PII qua đường trace; `scripts/check_trace_pii.py` | `f287602`, `6b2d50f`, `9f5d1d1`, `de030b2`, `182cfa3`, `f9d9213`, merge PR `7968561` | Trace phải tách đúng span và liên kết log bằng correlation ID để khoanh vùng chính xác. PII có hai đường rò — `validate_logs.py` chỉ soi log nên rò qua trace phải có công cụ kiểm tra riêng |
+| Tuấn Anh | Langfuse tracing, prompt versioning, retrieval span và trace metadata; phát hiện và sửa rò PII qua đường trace; `scripts/check_trace_pii.py` và `scripts/detect_anomalies.py` | `f287602`, `6b2d50f`, `9f5d1d1`, `de030b2`, `182cfa3`, `f9d9213`, `d1d483d`, merge PR `7968561` | Trace phải tách đúng span và liên kết log bằng correlation ID để khoanh vùng chính xác. PII có hai đường rò — `validate_logs.py` chỉ soi log nên rò qua trace phải có công cụ kiểm tra riêng |
 
 Vòng hoàn thiện cuối do Hoàng thực hiện: trace sạch, challenge rerun, evidence, ảnh chụp và tổng hợp báo cáo.
 

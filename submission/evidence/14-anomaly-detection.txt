@@ -1,0 +1,100 @@
+Evidence 14 - Custom automation: tu dong phat hien anomaly tu data/logs.jsonl
+
+Muc Bonus cua lab yeu cau "script tu dong phat hien anomaly tu data/logs.jsonl (vi du: phat hien
+PII leak tu dong, alert khi latency vuot SLO)". Script: scripts/detect_anomalies.py
+
+
+THIET KE
+--------
+Doc log da ghi, doi chieu voi config/slo.yaml va PII_PATTERNS cua app, roi tu noi ra cai gi sai.
+Khong dung nguong hard-code: moi nguong deu doc tu config/slo.yaml, cung nguon voi dashboard va
+alert rules, nen ba noi khong bao gio lech dinh nghia.
+
+Nam nhom anomaly:
+  1. pii               - bat ky truong log nao khop PII_PATTERNS. Nguong cung 0, KHONG lay tu
+                         slo.yaml vi day khong phai thu duoc phep danh doi.
+  2. latency_p95_ms    - P95 cua response_sent.latency_ms vuot objective
+  3. error_rate_pct    - ty le request_failed tren tong request vuot objective
+  4. daily_cost_usd    - tong cost_usd vuot objective
+  5. quality_score_avg - trung binh quality_score tut duoi objective
+  + log_integrity      - dong log khong parse duoc JSON
+
+Moi anomaly kem toi da 5 correlation ID cu the. Do la diem bat dau cua luong
+Metrics -> Traces -> Logs: co correlation ID moi mo duoc trace tuong ung.
+
+Exit code 1 neu co anomaly, 0 neu sach. Dung duoc trong CI hoac buoc pre-submit.
+Co --json de xuat cho may doc.
+
+
+LAN CHAY 1 - TRANG THAI BINH THUONG
+------------------------------------
+$ python scripts/detect_anomalies.py
+
+Da doc 91 log records tu data/logs.jsonl (38 request)
+Doi chieu voi SLO trong config/slo.yaml:
+  SLI                       do duoc          SLO
+  latency_p95_ms          2651.0000    3000.0000
+  error_rate_pct             0.0000       2.0000
+  daily_cost_usd             0.0757       2.5000
+  quality_score_avg          0.8474       0.7500
+
+SACH: khong phat hien anomaly nao.
+
+Exit code 0.
+
+Luu y: script in gia tri do duoc ke ca khi sach. Mot script chi noi "SACH" thi khong cho biet
+minh vua do cai gi va cach nguong bao xa. O day P95 2651 ms con cach SLO 3000 ms khoang 350 ms -
+that su la hep, va do la thong tin dang biet.
+
+
+LAN CHAY 2 - CO SU CO (inject tool_fail)
+-----------------------------------------
+$ python scripts/inject_incident.py --scenario tool_fail
+$ python scripts/load_test.py
+$ python scripts/detect_anomalies.py --logs <log cua lan chay do>
+
+Da doc 23 log records (10 request)
+Doi chieu voi SLO trong config/slo.yaml:
+  SLI                       do duoc          SLO
+  latency_p95_ms             0.0000    3000.0000
+  error_rate_pct           100.0000       2.0000
+  daily_cost_usd             0.0000       2.5000
+  quality_score_avg          0.0000       0.7500
+
+PHAT HIEN 1 anomaly:
+
+  [CRITICAL] error_rate_pct
+    Error rate = 100.00%, vuot SLO 2.00%
+      - req-8dc2b061 RuntimeError
+      - req-42f4a33c RuntimeError
+      - req-ce96f5a4 RuntimeError
+      - req-25d2d645 RuntimeError
+      - req-92d66aec RuntimeError
+
+Buoc tiep theo: lay correlation ID o tren, mo trace tuong ung tren Langfuse de xem span nao
+cham, roi doi chieu lai log cung correlation ID. Runbook: docs/alerts.md
+
+Exit code 1.
+
+
+KIEM THU
+--------
+tests/test_detect_anomalies.py - 8 test:
+  - log sach khong sinh anomaly
+  - vi pham latency phai neu ra dung correlation ID de dieu tra
+  - PII bi bat ke ca khi nam long trong payload
+  - error rate tinh tren tong request chu khong chi tren so loi
+  - quality tut duoc bat ngay ca khi moi chi so khac deu dat
+  - dong log hong duoc bao cao thay vi lam chet ca lan quet
+  - nguong doc tu config/slo.yaml chu khong hard-code
+  - thieu file log thi bao cach tao ra no
+
+
+QUAN HE VOI HAI VALIDATOR CO SAN
+---------------------------------
+validate_logs.py       - kiem tra schema va PII trong log, cham diem ky thuat
+check_trace_pii.py     - kiem tra PII trong trace tren Langfuse (duong ro thu hai)
+detect_anomalies.py    - doi chieu log voi SLO, phat hien anomaly va tro ra correlation ID
+
+Ba script khong chong nhau: mot cai lo schema, mot cai lo privacy o tang trace, mot cai lo
+suc khoe dich vu so voi cam ket SLO.
