@@ -12,16 +12,16 @@
 
 ## 2. Kết quả kỹ thuật
 
-- Điểm `validate_logs.py`: 30/100 tại lần chạy challenge; còn thiếu correlation ID và enrichment thuộc phần Logging/PII.
-- Tổng số traces: 0 trong lần chạy hiện tại vì `/health` báo `tracing_enabled: false`; cần cấu hình Langfuse và chạy lại.
-- Số PII leak còn lại: 0 theo validator hiện tại.
+- Điểm `validate_logs.py`: **100/100** sau khi Langfuse được cấu hình và chạy lại (79 log records, 36 correlation ID, 0 PII leak). Con số 30/100 trước đó là do chạy trên log sinh ra trước khi merge phần Logging & PII.
+- Tổng số traces: **29** trên Langfuse (`us.cloud.langfuse.com`), vượt mức tối thiểu 10. `/health` báo `tracing_enabled: true`.
+- Số PII leak còn lại: 0 trong log (`validate_logs.py`) và 0 trong trace (`scripts/check_trace_pii.py`). Xem `evidence/13-trace-pii-scan.txt`.
 - Link/đường dẫn dashboard: `evidence/dashboard.html`; cần chụp thêm `evidence/11-dashboard-6-panels.png` trước khi nộp.
 
 ## 3. Logging và tracing
 
 - Evidence correlation ID: Chưa có evidence runtime sau merge; cần chạy lại load test và lưu log có correlation ID.
 - Evidence PII redaction: Validator hiện không phát hiện PII leak; cần bổ sung log redaction cụ thể sau khi chạy lại.
-- Evidence trace waterfall: *(chờ Langfuse key — sẽ là `evidence/06-trace-waterfall.png`)*
+- Evidence trace waterfall: `evidence/06-trace-waterfall.txt` — trace `5aaa6a70d40f68161b21156fea394be3`. Span breakdown: `chat_request` 2653 ms → `run` (generation) 2652 ms → `rag_retrieval` **2501 ms**, tức retrieval chiếm 94% thời gian request.
 - Giải thích một span đáng chú ý: `rag_retrieval`. Span này bọc lời gọi vector store và được tách
   riêng khỏi span generation (`app/agent.py`, commit `f287602`). Ở chế độ practice với incident
   `rag_slow`, retrieval chiếm ~2.5 s trong khi generation chỉ ~0.15 s, nên waterfall chỉ thẳng vào
@@ -31,12 +31,18 @@
 ## 4. Prompt versioning
 
 - Prompt name: `day13-chat` (đọc từ `LANGFUSE_PROMPT_NAME`, mặc định trong `app/prompt_management.py`)
-- Version/label baseline: *(chờ Langfuse key — v1, labels `baseline` + `production`)*
-- Version/label candidate: *(chờ Langfuse key — v2, label `candidate`)*
-- Trace ID của mỗi version: *(chờ Langfuse key)*
-- Bằng chứng đổi label hoặc rollback: *(chờ Langfuse key — `evidence/09-prompt-rollback.png`)*
+- Version/label baseline: **version 1**, labels `baseline` + `production`. Nội dung là contract 3 biến `{{feature}}` / `{{docs}}` / `{{message}}`.
+- Version/label candidate: **version 2**, label `candidate`. Thêm một dòng ràng buộc format: *Answer in at most 3 sentences. Cite the retrieved docs when they are relevant.*
+- Trace ID của mỗi version (cùng một input `Explain why metrics traces and logs work together.`):
+  - v1 / `baseline`: `18f5e93ad4f09afc4e0b00f83c1eb8a6` — `evidence/07-prompt-v1-trace.txt`, `tokens_in=35`
+  - v2 / `candidate`: `fa183892926792bfdf055e29b1b45d06` — `evidence/08-prompt-v2-trace.txt`, `tokens_in=55`
+  - Cả hai đều có `prompt_source=langfuse`, tức prompt được lấy thật từ Langfuse chứ không phải fallback local.
+- Bằng chứng đổi label hoặc rollback: `evidence/09-prompt-rollback.txt`
+  - Rollout `production` → v2: trace `9052d2eb943b65080e1de7b472cde5dd` (`prompt_label=production`, `prompt_version=2`)
+  - Rollback `production` → v1: trace `3ff0d530672725599cc0167d64a0129b` (`prompt_label=production`, `prompt_version=1`)
+  - Cùng một label nhưng version đổi 2 → 1 mà không sửa code hay deploy lại; `tokens_in` đổi 55 → 35 xác nhận nội dung prompt thực sự khác nhau.
 
-Nội dung prompt v1/v2 và checklist thao tác đã soạn sẵn trong [tracing-notes.md](tracing-notes.md).
+Nội dung prompt v1/v2 và checklist thao tác nằm trong [tracing-notes.md](tracing-notes.md).
 
 ## 5. Dashboard, SLO và alerts
 
@@ -53,8 +59,14 @@ Nội dung prompt v1/v2 và checklist thao tác đã soạn sẵn trong [tracing
 
 - Challenge ID: `day13-k4-observability-v1` (`rag_slow`, feature `monitoring`).
 - Triệu chứng từ metrics: Baseline khoảng 310–1154 ms; challenge khoảng 10623–13278 ms ở client. Log aggregate có P95/P99 2651 ms, vượt challenge threshold 2000 ms; error rate 0% và quality 0.8667.
-- Trace ID liên quan: Chưa có do Langfuse chưa được cấu hình; phải chạy lại challenge sau khi tracing được bật.
-- Log line/correlation ID liên quan: Chưa có do phần correlation ID chưa hoàn thiện; không tạo evidence giả.
+- Trace ID liên quan: `5aaa6a70d40f68161b21156fea394be3` (correlation_id `req-19b85ce3`) và `3d1d77f3d53b04e29f3f6d656c15b015` (`req-f94547d8`). Waterfall của trace đầu: `chat_request` 2653 ms → `run` 2652 ms → **`rag_retrieval` 2501 ms**. Span retrieval chiếm 94% thời gian, generation chỉ ~150 ms — đây là bằng chứng khoanh vùng bottleneck. Chi tiết tại `evidence/06-trace-waterfall.txt`.
+- Log line/correlation ID liên quan: `req-19b85ce3` trong `data/logs.jsonl`, cùng giá trị với `metadata.correlation_id` của trace ở trên và với tag `cid:req-19b85ce3`:
+
+  ```json
+  {"service": "api", "latency_ms": 2650, "tokens_in": 36, "tokens_out": 151, "cost_usd": 0.002373, "quality_score": 0.9, "event": "response_sent", "env": "dev", "model": "claude-sonnet-4-5", "feature": "monitoring", "session_id": "k4-challenge-s04", "correlation_id": "req-19b85ce3", "user_id_hash": "6b83e74c0874", "level": "info", "ts": "2026-08-11T09:32:50.267140Z"}
+  ```
+
+  Chuỗi Metrics → Traces → Logs vì thế khép kín: metric `latency_p95=2651 ms` vượt ngưỡng 2000 ms → mở trace `5aaa6a70...` thấy `rag_retrieval` 2501 ms → tra `req-19b85ce3` trong log ra đúng request đó với `latency_ms=2650`, `error` rỗng và `quality_score=0.9`.
 - Root cause: `rag_slow` gọi `time.sleep(2.5)` trong synchronous retrieval path, chặn async event loop và làm các request concurrency 5 xếp hàng. Evidence chi tiết tại `evidence/12-challenge-investigation.md`.
 - Fix action: Dùng async retrieval/awaitable I/O hoặc `asyncio.to_thread`, đặt retrieval timeout và fallback, bổ sung backpressure.
 - Preventive measure: Retrieval span riêng, concurrency regression test cho P95/P99, latency alert/runbook và checklist phát hiện blocking I/O trong async path.

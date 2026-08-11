@@ -1,0 +1,13 @@
+Evidence 08 - Trace chay voi prompt v2 (label candidate)
+
+trace_id       : fa183892926792bfdf055e29b1b45d06
+url            : https://us.cloud.langfuse.com/project/cmsog361b001nad0ixiuwxso7/traces/fa183892926792bfdf055e29b1b45d06
+trace name     : chat_request
+correlation_id : req-1e02c3b8
+prompt_name    : day13-chat
+prompt_label   : candidate
+prompt_version : 2
+prompt_source  : langfuse
+tags           : ['cid:req-1e02c3b8', 'claude-sonnet-4-5', 'lab', 'monitoring']
+
+Cung mot input nhu evidence 07. tokens_in = 55 vi v2 dai hon mot dong.

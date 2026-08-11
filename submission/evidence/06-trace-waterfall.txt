@@ -1,0 +1,20 @@
+Evidence 06 - Trace waterfall cua challenge rag_slow
+
+trace_id       : 5aaa6a70d40f68161b21156fea394be3
+url            : https://us.cloud.langfuse.com/project/cmsog361b001nad0ixiuwxso7/traces/5aaa6a70d40f68161b21156fea394be3
+trace name     : chat_request
+correlation_id : req-19b85ce3
+prompt_name    : day13-chat
+prompt_label   : production
+prompt_version : 1
+prompt_source  : langfuse
+tags           : ['cid:req-19b85ce3', 'claude-sonnet-4-5', 'lab', 'monitoring']
+
+Span breakdown:
+  chat_request     SPAN            2653 ms   input={'args': [{'user_id': 'k4-u04', 'session_id': 'k4-challenge-s04', 'feature': 'monitoring', 'message': 'Which signal should be checked after latency increases?'}, 'req-19b85ce3'], 'kwargs': {}}
+  run              GENERATION      2652 ms   input=None
+  rag_retrieval    SPAN            2501 ms   input=None
+
+Doc: rag_retrieval chiem 2501/2653 ms = 94% thoi gian request.
+Generation chi ~150 ms. Bottleneck nam o retrieval, khong phai model.
+input=None o moi span vi capture_input da duoc tat de tranh ro PII.

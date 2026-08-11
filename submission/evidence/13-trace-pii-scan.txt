@@ -1,0 +1,72 @@
+Evidence 13 - Quet PII trong trace (ngoai pham vi cua validate_logs.py)
+
+Bối cảnh
+--------
+`validate_logs.py` chi soi `data/logs.jsonl`. Trace la mot duong ro rieng: decorator `@observe`
+cua Langfuse MAC DINH capture tham so cua ham duoc decorate. Chi can quen mot co
+`capture_input=False` la cau hoi nguyen van cua nguoi dung bi gui thang len Langfuse, va log
+validator khong he thay.
+
+Da viet `scripts/check_trace_pii.py` de tu dong quet, dung lai dung `PII_PATTERNS` cua app nen
+hai lop kiem tra khong bi lech dinh nghia. Exit code 1 neu con PII.
+
+
+TRUOC KHI SUA
+-------------
+$ python scripts/check_trace_pii.py --limit 40
+Da quet 58 truong input/output tren 29 trace.
+
+PHAT HIEN 6 ro PII:
+  165fbdc84873c7e1f48fdb31908766ad  chat_request.input            credit_card
+  e38ac09a61a4e173b1b267a1e1afd2fe  chat_request.input            phone_vn
+  8c2184fa050e0d10dbaeea9f0ee174ee  chat_request.input            email
+  8d5b76ece94ea48b5be3904ad33000a4  chat_request.input            credit_card
+  23287bc8201363f5cf7f374517dd9413  chat_request.input            phone_vn
+  f1cfbf4e4df88457b6db4c561a8bc781  chat_request.input            email
+
+Noi dung ro thuc te tren trace 8c2184fa050e0d10dbaeea9f0ee174ee:
+  chat_request | input = {'args': [{'user_id': 'u01', 'session_id': 's01', 'feature': 'qa',
+                'message': 'What is your refund policy? My email is student@vinuni.edu.vn'}, ...
+
+6 ro nay den tu 3 query co PII trong data/sample_queries.jsonl (u01 email, u05 so dien thoai,
+u09 so the) nhan doi qua 2 lan chay load_test.
+
+
+NGUYEN NHAN
+-----------
+Span `chat_request` trong `app/main.py` duoc khai bao `@observe(name="chat_request")` khong kem
+co capture. Span `run` da co san `capture_input=False, capture_output=False` dung vi ly do nay,
+nhung span moi them thi bi bo sot. Span `rag_retrieval` cung tung mac loi giong het va da duoc
+sua truoc do o commit de030b2.
+
+
+CACH SUA
+--------
+app/main.py:
+  @observe(name="chat_request", capture_input=False, capture_output=False)
+
+Trace chi con nhan ban da scrub qua `summarize_text()` trong generation metadata
+(`query_preview`), khong con nhan `message` nguyen van.
+
+
+SAU KHI SUA - kiem chung bang mot request co day du 3 loai PII
+--------------------------------------------------------------
+Input gui vao:
+  "Refund policy? email student@vinuni.edu.vn phone 0987654321 card 4111 1111 1111 1111"
+
+correlation_id : req-f9fae4ce
+trace_id       : 533953752ed49cf99482664ba53f53ad
+
+  run              input=None  output=None
+  rag_retrieval    input=None  output=None
+  chat_request     input=None  output=None
+
+Log tuong ung van ghi day du va da duoc redact:
+  "message_preview": "Refund policy? email [REDACTED_EMAIL] phone [REDACTED_PHONE_VN] card [REDACTED_C..."
+
+
+BAI HOC
+-------
+PII co it nhat hai duong ro: log va trace. Hai duong nay do boi hai nguoi khac nhau va bang hai
+cong cu khac nhau, nen de lot. Bat ky span moi nao them vao deu phai tat capture_input/output,
+va nen chay `scripts/check_trace_pii.py` truoc khi nop.

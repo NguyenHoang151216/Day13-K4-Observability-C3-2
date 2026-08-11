@@ -42,9 +42,14 @@ async def metrics() -> dict:
     return snapshot()
 
 
-@observe(name="chat_request")
+@observe(name="chat_request", capture_input=False, capture_output=False)
 def _handle_chat(body: ChatRequest, correlation_id: str) -> ChatResponse:
-    """Span gốc của trace. Tách khỏi route vì @observe làm hỏng signature FastAPI (422)."""
+    """Span gốc của trace. Tách khỏi route vì @observe làm hỏng signature FastAPI (422).
+
+    capture_input/output tắt vì `body` chứa `message` nguyên văn của người dùng: bật lên là
+    gửi thẳng email, số điện thoại và số thẻ lên Langfuse. Trace chỉ nhận bản đã scrub qua
+    `summarize_text` trong generation metadata. Kiểm tra bằng `scripts/check_trace_pii.py`.
+    """
     # Correlation ID phải nằm ở trace level: đây là khóa nối Metrics -> Traces -> Logs.
     # Không gắn vào metadata của agent vì test public so sánh dict đó bằng tuyệt đối.
     get_langfuse_client().update_current_trace(

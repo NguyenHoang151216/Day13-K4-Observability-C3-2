@@ -1,0 +1,13 @@
+Evidence 07 - Trace chay voi prompt v1 (label baseline)
+
+trace_id       : 18f5e93ad4f09afc4e0b00f83c1eb8a6
+url            : https://us.cloud.langfuse.com/project/cmsog361b001nad0ixiuwxso7/traces/18f5e93ad4f09afc4e0b00f83c1eb8a6
+trace name     : chat_request
+correlation_id : req-68d0795d
+prompt_name    : day13-chat
+prompt_label   : baseline
+prompt_version : 1
+prompt_source  : langfuse
+tags           : ['cid:req-68d0795d', 'claude-sonnet-4-5', 'lab', 'monitoring']
+
+Cung mot input duoc chay o ca hai label. tokens_in = 35 voi v1.
