@@ -13,7 +13,7 @@ from .metrics import record_error, snapshot
 from .middleware import CorrelationIdMiddleware
 from .pii import hash_user_id, summarize_text
 from .schemas import ChatRequest, ChatResponse
-from .tracing import tracing_enabled
+from .tracing import get_langfuse_client, observe, tracing_enabled
 
 configure_logging()
 log = get_logger()
@@ -42,14 +42,19 @@ async def metrics() -> dict:
     return snapshot()
 
 
-@app.post("/chat", response_model=ChatResponse)
-async def chat(request: Request, body: ChatRequest) -> ChatResponse:
-    bind_contextvars(
-        user_id_hash=hash_user_id(body.user_id),
-        session_id=body.session_id,
-        feature=body.feature,
-        model=agent.model,
-        env=os.getenv("APP_ENV", "dev"),
+@observe(name="chat_request")
+def _handle_chat(body: ChatRequest, correlation_id: str) -> ChatResponse:
+    """Span gốc của trace. Tách khỏi route vì @observe làm hỏng signature FastAPI (422)."""
+    # Correlation ID phải nằm ở trace level: đây là khóa nối Metrics -> Traces -> Logs.
+    # Không gắn vào metadata của agent vì test public so sánh dict đó bằng tuyệt đối.
+    get_langfuse_client().update_current_trace(
+        name="chat_request",
+        metadata={
+            "correlation_id": correlation_id,
+            "feature": body.feature,
+            "model": agent.model,
+            "env": os.getenv("APP_ENV", "dev"),
+        },
     )
 
     log.info(
@@ -63,6 +68,7 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
             feature=body.feature,
             session_id=body.session_id,
             message=body.message,
+            correlation_id=correlation_id,
         )
         log.info(
             "response_sent",
@@ -76,7 +82,7 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
         )
         return ChatResponse(
             answer=result.answer,
-            correlation_id=request.state.correlation_id,
+            correlation_id=correlation_id,
             latency_ms=result.latency_ms,
             tokens_in=result.tokens_in,
             tokens_out=result.tokens_out,
@@ -93,6 +99,20 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
             payload={"detail": str(exc), "message_preview": summarize_text(body.message)},
         )
         raise HTTPException(status_code=500, detail=error_type) from exc
+
+
+@app.post("/chat", response_model=ChatResponse)
+async def chat(request: Request, body: ChatRequest) -> ChatResponse:
+    # Bind trước khi vào _handle_chat để mọi log line trong request dùng chung context.
+    bind_contextvars(
+        user_id_hash=hash_user_id(body.user_id),
+        session_id=body.session_id,
+        feature=body.feature,
+        model=agent.model,
+        env=os.getenv("APP_ENV", "dev"),
+    )
+
+    return _handle_chat(body, request.state.correlation_id)
 
 
 @app.post("/incidents/{name}/enable")
